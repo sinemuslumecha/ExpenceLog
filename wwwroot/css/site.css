@@ -1,0 +1,17 @@
+body {
+    background-color: #1e1e2f;
+    color: #f0f0f0;
+}
+
+.card {
+    background-color: #2c2f48;
+}
+
+.btn-primary {
+    background-color: #6f42c1;
+    border: none;
+}
+
+.btn-outline-light:hover {
+    background-color: #ffffff22;
+}

@@ -1,0 +1,41 @@
+﻿@model ExpenceLog.Models.Expense
+
+@{
+    ViewData["Title"] = "Gideri Sil";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg bg-dark text-light rounded-4 p-4">
+                <h2 class="text-center mb-4">🗑️ Gideri Sil</h2>
+
+                <div class="alert alert-danger text-center">
+                    Bu gideri silmek istediğinizden emin misiniz?
+                </div>
+
+                <dl class="row">
+                    <dt class="col-sm-3">Tutar</dt>
+                    <dd class="col-sm-9">@Model.Amount.ToString("C")</dd>
+
+                    <dt class="col-sm-3">Tarih</dt>
+                    <dd class="col-sm-9">@Model.Date.ToShortDateString()</dd>
+
+                    <dt class="col-sm-3">Kategori</dt>
+                    <dd class="col-sm-9">@Model.Category</dd>
+
+                    <dt class="col-sm-3">Açıklama</dt>
+                    <dd class="col-sm-9">@Model.Description</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary ms-2">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

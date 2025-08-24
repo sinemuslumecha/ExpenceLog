@@ -1,0 +1,144 @@
+﻿
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ExpenceLog.Models;
+using System.Linq;
+using System.Threading.Tasks;
+
+
+
+namespace ExpenceLog.Controllers
+{
+    [Authorize]
+    public class ExpenseController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly UserManager<AppUser>
+    _userManager;
+
+    public ExpenseController(ApplicationDbContext context, UserManager<AppUser>
+        userManager)
+        {
+        _context = context;
+        _userManager = userManager;
+        }
+
+        public async Task<IActionResult>
+            Index()
+            {
+            var user = await _userManager.GetUserAsync(User);
+            var expenses = await _context.Expenses
+            .Where(e => e.AppUserId == user.Id)
+            .OrderByDescending(e => e.Date)
+            .ToListAsync();
+
+            return View(expenses);
+            }
+
+            public IActionResult Create()
+            {
+            return View();
+            }
+
+            [HttpPost]
+            [ValidateAntiForgeryToken]
+            public async Task<IActionResult>
+                Create(Expense expense)
+                {
+                if (ModelState.IsValid)
+                {
+                var user = await _userManager.GetUserAsync(User);
+                expense.AppUserId = user.Id;
+                expense.AppUser = user;
+
+                _context.Expenses.Add(expense);
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+                }
+
+                return View(expense);
+                }
+
+                // GET: /Expense/Edit/5
+                public async Task<IActionResult>
+                    Edit(int id)
+                    {
+                    var user = await _userManager.GetUserAsync(User);
+                    var expense = await _context.Expenses.FirstOrDefaultAsync(e => e.Id == id && e.AppUserId == user.Id);
+
+                    if (expense == null)
+                    {
+                    return NotFound();
+                    }
+
+                    return View(expense);
+                    }
+
+                    // POST: /Expense/Edit/5
+                    [HttpPost]
+                    [ValidateAntiForgeryToken]
+                    public async Task<IActionResult>
+                        Edit(int id, Expense updatedExpense)
+                        {
+                        var user = await _userManager.GetUserAsync(User);
+
+                        var expense = await _context.Expenses.FirstOrDefaultAsync(e => e.Id == id && e.AppUserId == user.Id);
+
+                        if (expense == null)
+                        {
+                        return NotFound();
+                        }
+
+                        if (ModelState.IsValid)
+                        {
+                        expense.Title = updatedExpense.Title;
+                        expense.Amount = updatedExpense.Amount;
+                        expense.Date = updatedExpense.Date;
+
+                        _context.Update(expense);
+                        await _context.SaveChangesAsync();
+
+                        return RedirectToAction(nameof(Index));
+                        }
+
+                        return View(updatedExpense);
+                        }
+
+                        // GET: /Expense/Delete/5
+                        public async Task<IActionResult>
+                            Delete(int id)
+                            {
+                            var user = await _userManager.GetUserAsync(User);
+                            var expense = await _context.Expenses
+                            .FirstOrDefaultAsync(e => e.Id == id && e.AppUserId == user.Id);
+
+                            if (expense == null)
+                            {
+                            return NotFound();
+                            }
+
+                            return View(expense);
+                            }
+
+                            // POST: /Expense/Delete/5
+                            [HttpPost, ActionName("Delete")]
+                            [ValidateAntiForgeryToken]
+                            public async Task<IActionResult>
+                                DeleteConfirmed(int id)
+                                {
+                                var user = await _userManager.GetUserAsync(User);
+                                var expense = await _context.Expenses.FirstOrDefaultAsync(e => e.Id == id && e.AppUserId == user.Id);
+
+                                if (expense != null)
+                                {
+                                _context.Expenses.Remove(expense);
+                                await _context.SaveChangesAsync();
+                                }
+
+                                return RedirectToAction(nameof(Index));
+                                }
+                                }
+                                }

@@ -1,0 +1,115 @@
+﻿
+@{
+    ViewData["Title"] = "Gider Grafiği";
+    var months = ViewBag.Months as List<string>;
+    var totals = ViewBag.Totals as List<decimal>;
+    var categories = ViewBag.Categories as List<string>;
+    var categoryTotals = ViewBag.CategoryTotals as List<decimal>;
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-light">📊 Aylık Gider Dağılımı</h2>
+        <p class="text-secondary">Harcamalarınızı şık grafiklerle analiz edin.</p>
+        <h4 class="text-warning mt-3">💸 Toplam Harcama: @ViewBag.TotalAmount.ToString("C0", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))</h4>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <div class="card shadow-lg border-0 rounded-4 p-4 mb-4" style="background: linear-gradient(to right, #2c3e50, #34495e);">
+                <canvas id="monthlyChart" height="100"></canvas>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="card shadow-lg border-0 rounded-4 p-4" style="background: linear-gradient(to right, #2c3e50, #34495e);">
+                <canvas id="categoryChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Aylık Gider Chart
+        const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(monthlyCtx, {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(Json.Serialize(months)),
+                datasets: [{
+                    label: 'Aylık Gider (₺)',
+                    data: @Html.Raw(Json.Serialize(totals)),
+                    fill: true,
+                    backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                    borderColor: 'rgba(52, 152, 219, 1)',
+                    pointBackgroundColor: 'rgba(41, 128, 185, 1)',
+                    borderWidth: 3,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: '#ecf0f1', font: { size: 14, weight: 'bold' } } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(context.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: { color: '#bdc3c7' },
+                        grid: { color: '#7f8c8d' }
+                    },
+                    x: {
+                        ticks: { color: '#bdc3c7' },
+                        grid: { color: '#7f8c8d' }
+                    }
+                }
+            }
+        });
+
+        // Kategori Bazlı Gider Chart
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(categories)),
+                datasets: [{
+                    label: 'Kategori Bazlı Gider (₺)',
+                    data: @Html.Raw(Json.Serialize(categoryTotals)),
+                    backgroundColor: 'rgba(231, 76, 60, 0.6)',
+                    borderColor: 'rgba(192, 57, 43, 1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: '#ecf0f1' } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(context.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: { color: '#bdc3c7' },
+                        grid: { color: '#7f8c8d' }
+                    },
+                    x: {
+                        ticks: { color: '#bdc3c7' },
+                        grid: { color: '#7f8c8d' }
+                    }
+                }
+            }
+        });
+    </script>
+}
